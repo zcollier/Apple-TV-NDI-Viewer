@@ -177,40 +177,42 @@ func drawMacIcon(size: Int, edge: CGColor) -> CGContext {
     return context
 }
 
-for (appFolder, edge) in [("MacViewer", red), ("CameraControl", gray)] {
-    let macCatalog = root.appendingPathComponent("\(appFolder)/Assets.xcassets")
-    let macIconSet = macCatalog.appendingPathComponent("AppIcon.appiconset")
-    try? FileManager.default.removeItem(at: macIconSet)
-    writeJSON(["info": info], to: macCatalog.appendingPathComponent("Contents.json"))
-    var macImages: [[String: Any]] = []
-    for points in [16, 32, 128, 256, 512] {
-        for scale in [1, 2] {
-            let pixels = points * scale
-            let filename = "icon-\(points)@\(scale)x.png"
-            write(drawMacIcon(size: pixels, edge: edge), to: macIconSet.appendingPathComponent(filename), opaque: false)
-            macImages.append(["filename": filename, "idiom": "mac", "scale": "\(scale)x", "size": "\(points)x\(points)"])
-        }
-    }
-    writeJSON(["images": macImages, "info": info], to: macIconSet.appendingPathComponent("Contents.json"))
-    print("Wrote \(macIconSet.path)")
+/// Full-square iPhone/iPad icon; iOS rounds the corners itself.
+func drawIOSIcon(edge: CGColor) -> CGContext {
+    let context = makeContext(1024, 1024)
+    drawGradient(in: context, 1024, 1024, edge: edge)
+    let logoWidth = 1024 * 0.74
+    let logoHeight = logoWidth * Double(logo.height) / Double(logo.width)
+    context.draw(logo, in: CGRect(x: (1024 - logoWidth) / 2, y: (1024 - logoHeight) / 2,
+                                  width: logoWidth, height: logoHeight))
+    return context
 }
 
-// MARK: - iPhone and iPad icon (full square; iOS rounds the corners itself)
-
-let iosCatalog = root.appendingPathComponent("iOSViewer/Assets.xcassets")
-let iosIconSet = iosCatalog.appendingPathComponent("AppIcon.appiconset")
-try? FileManager.default.removeItem(at: iosIconSet)
-writeJSON(["info": info], to: iosCatalog.appendingPathComponent("Contents.json"))
-
-let iosIcon = makeContext(1024, 1024)
-drawGradient(in: iosIcon, 1024, 1024)
-let iosLogoWidth = 1024 * 0.74
-let iosLogoHeight = iosLogoWidth * Double(logo.height) / Double(logo.width)
-iosIcon.draw(logo, in: CGRect(x: (1024 - iosLogoWidth) / 2, y: (1024 - iosLogoHeight) / 2,
-                              width: iosLogoWidth, height: iosLogoHeight))
-write(iosIcon, to: iosIconSet.appendingPathComponent("icon-1024.png"), opaque: true)
-writeJSON([
-    "images": [["filename": "icon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"]],
-    "info": info,
-], to: iosIconSet.appendingPathComponent("Contents.json"))
-print("Wrote \(iosIconSet.path)")
+// Each app's AppIcon set: Mac sizes, plus the iPhone/iPad icon for apps that
+// also run on iOS.
+for (appFolder, edge, mac, ios) in [
+    ("MacViewer", red, true, false),
+    ("iOSViewer", red, false, true),
+    ("CameraControl", gray, true, true),
+] {
+    let catalog = root.appendingPathComponent("\(appFolder)/Assets.xcassets")
+    let iconSet = catalog.appendingPathComponent("AppIcon.appiconset")
+    try? FileManager.default.removeItem(at: iconSet)
+    writeJSON(["info": info], to: catalog.appendingPathComponent("Contents.json"))
+    var images: [[String: Any]] = []
+    if mac {
+        for points in [16, 32, 128, 256, 512] {
+            for scale in [1, 2] {
+                let filename = "icon-\(points)@\(scale)x.png"
+                write(drawMacIcon(size: points * scale, edge: edge), to: iconSet.appendingPathComponent(filename), opaque: false)
+                images.append(["filename": filename, "idiom": "mac", "scale": "\(scale)x", "size": "\(points)x\(points)"])
+            }
+        }
+    }
+    if ios {
+        write(drawIOSIcon(edge: edge), to: iconSet.appendingPathComponent("icon-1024.png"), opaque: true)
+        images.append(["filename": "icon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"])
+    }
+    writeJSON(["images": images, "info": info], to: iconSet.appendingPathComponent("Contents.json"))
+    print("Wrote \(iconSet.path)")
+}

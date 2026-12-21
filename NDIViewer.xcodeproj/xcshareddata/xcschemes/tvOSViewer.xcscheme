@@ -15,8 +15,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000050"
-               BuildableName = "NDIViewer.app"
-               BlueprintName = "NDIViewer"
+               BuildableName = "VRHS Cameras.app"
+               BlueprintName = "tvOSViewer"
                ReferencedContainer = "container:NDIViewer.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -58,8 +58,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000050"
-            BuildableName = "NDIViewer.app"
-            BlueprintName = "NDIViewer"
+            BuildableName = "VRHS Cameras.app"
+            BlueprintName = "tvOSViewer"
             ReferencedContainer = "container:NDIViewer.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -75,8 +75,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000050"
-            BuildableName = "NDIViewer.app"
-            BlueprintName = "NDIViewer"
+            BuildableName = "VRHS Cameras.app"
+            BlueprintName = "tvOSViewer"
             ReferencedContainer = "container:NDIViewer.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

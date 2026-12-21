@@ -31,6 +31,18 @@ final class DeviceBrowser {
         self.browser = browser
     }
 
+    /// Call when the app returns to the foreground: restarts the search if it
+    /// stopped and reconnects any device whose connection dropped meanwhile.
+    func resume() {
+        switch browser?.state {
+        case nil, .failed, .cancelled: start()
+        default: break
+        }
+        for device in devices where device.connectionState != .connected {
+            device.connect()
+        }
+    }
+
     private func scheduleRestart() {
         restartTask?.cancel()
         restartTask = Task { [weak self] in

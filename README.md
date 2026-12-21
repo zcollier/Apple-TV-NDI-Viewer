@@ -32,15 +32,15 @@ The `iOSViewer` target is one app for both iPhone and iPad:
 
 To run it, choose the **iOSViewer** scheme and your iPhone or iPad in Xcode, then press ⌘R. It runs only on a real device: the NDI SDK's iOS simulator code is Intel-only. The first time it launches, iOS asks for permission to access the local network. Choose **Allow**.
 
-## VRHS Auditorium Monitors (Mac app)
+## VRHS Auditorium Monitors (Mac, iPhone and iPad)
 
-The `CameraControl` target is a Mac app for controlling every Apple TV running the viewer from one place. It finds the Apple TVs on the network automatically and shows a card for each one with:
+The `MonitorsControl` target runs on Mac, iPhone and iPad, and controls every device running the viewer (Apple TV, Mac, iPhone or iPad) from one place. It finds them on the network automatically and shows a card for each one with:
 
 - **Status:** "Playing “Camera 1”", "Starting…", "Signal lost", "Not playing" or "Not responding".
 - **Sources:** the NDI sources that Apple TV can see. Click one to show it on that Apple TV.
 - **Stop:** returns that Apple TV to its source list.
 
-To build it, choose the **CameraControl** scheme and **My Mac** in Xcode and press ⌘R. The first time it runs, macOS asks for permission to access the local network. Choose **Allow**.
+To build it, choose the **MonitorsControl** scheme in Xcode, pick **My Mac** or your iPhone or iPad as the destination, and press ⌘R. On iPhone and iPad it works while the app is open, and reconnects when you return to it. The first time it runs, macOS asks for permission to access the local network. Choose **Allow**.
 
 On each Apple TV, you can give the device a clearer name, such as "Lobby", under **Settings › Remote Control** in the viewer app. Otherwise the Apple TV's own name is used.
 
@@ -63,7 +63,7 @@ How it works: the Apple TV app advertises the Bonjour service `_ndiviewer._tcp` 
    ```
    NDI_SDK_DIR = /path/to/NDI SDK for Apple
    ```
-3. Open `NDIViewer.xcodeproj`. Under **Signing & Capabilities**, choose your team and change the bundle identifier from `com.example.NDIViewer` to your own.
+3. Open `NDIViewer.xcodeproj` and choose the **tvOSViewer** scheme. Under **Signing & Capabilities**, choose your team.
 4. Pair your Apple TV with Xcode (**Window › Devices and Simulators**), then build and run on it.
 
 The first time the app launches, tvOS asks for permission to access the local network. Choose **Allow**, or no sources will appear.
@@ -76,10 +76,10 @@ The first time the app launches, tvOS asks for permission to access the local ne
 | `ViewerCore/NDI/NDIReceiver.swift` | Connects to one source and captures video and audio frames on its own thread |
 | `ViewerCore/Playback/VideoRenderer.swift` | Copies BGRA frames into pixel buffers and shows them with `AVSampleBufferDisplayLayer` |
 | `ViewerCore/Playback/AudioPlayer.swift` | Plays planar float audio through `AVAudioEngine`, keeping the buffer short so sound stays in sync with the picture |
-| `NDIViewer/` | Apple TV screens: source list, full-screen player, settings |
+| `NDIViewer/` | Apple TV screens (the `tvOSViewer` target): source list, full-screen player, settings |
 | `MacViewer/` | Mac viewer window and settings |
 | `iOSViewer/` | iPhone and iPad screens: camera list, full-screen player, settings |
-| `CameraControl/` | The Mac controller app |
+| `CameraControl/` | VRHS Auditorium Monitors (the `MonitorsControl` target) |
 | `Shared/RemoteProtocol.swift` | Messages between the controller and the viewers |
 | `Scripts/` | Icon generator and the Mac NDI library embed script |
 | `Support/` | Info.plists, entitlements, bridging header, NDI build settings |

@@ -24,7 +24,9 @@ struct ContentView: View {
                 }
             }
         }
+        #if os(macOS)
         .frame(minWidth: 420, minHeight: 320)
+        #endif
     }
 }
 
