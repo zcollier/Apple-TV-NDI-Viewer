@@ -17,7 +17,7 @@ The `MacViewer` target is the same viewer for the Mac:
 - **Toolbar:** audio on/off, Stop, and Full Screen. You can also double-click the video to go full screen, and press Esc to leave.
 - **Settings** (⌘,): the audio setting, plus a name for remote control.
 - **Display:** the Mac doesn't go to sleep while a camera is showing.
-- **Remote control:** VRHS Camera Control can control it just like an Apple TV.
+- **Remote control:** VRHS Auditorium Monitors can control it just like an Apple TV.
 
 The build copies the NDI runtime (`libndi.dylib`) and NDI's license notices from the SDK into the app, using `Scripts/embed-ndi-dylib.sh`.
 
@@ -28,11 +28,11 @@ The `iOSViewer` target is one app for both iPhone and iPad:
 - **Cameras:** tap a camera in the list to play it full screen, in any orientation.
 - **Player:** tap the video to show the controls: close, and audio on/off. The controls hide after a few seconds.
 - **Settings:** the gear button has the audio setting and a name for remote control.
-- **Remote control:** while the app is open, VRHS Camera Control can control it like the other viewers.
+- **Remote control:** while the app is open, VRHS Auditorium Monitors can control it like the other viewers.
 
 To run it, choose the **iOSViewer** scheme and your iPhone or iPad in Xcode, then press ⌘R. It runs only on a real device: the NDI SDK's iOS simulator code is Intel-only. The first time it launches, iOS asks for permission to access the local network. Choose **Allow**.
 
-## VRHS Camera Control (Mac app)
+## VRHS Auditorium Monitors (Mac app)
 
 The `CameraControl` target is a Mac app for controlling every Apple TV running the viewer from one place. It finds the Apple TVs on the network automatically and shows a card for each one with:
 
@@ -89,5 +89,7 @@ The first time the app launches, tvOS asks for permission to access the local ne
 - **No sources appear:** Make sure the Apple TV and the sources are on the same subnet, and that local network access is allowed (**Settings › Privacy & Security › Local Network** on the Apple TV). NDI discovery uses mDNS, which doesn't cross subnets or VLANs without an NDI Discovery Server.
 - **Simulator link errors:** The NDI tvOS library may include only device architectures. Build and run on a real Apple TV.
 - **Discovery works on other devices but not the Apple TV:** Some tvOS versions require the multicast networking entitlement (`com.apple.developer.networking.multicast`) for raw mDNS. You can request it from Apple.
+
+Copyright © 2026 Texas Theatre Technologies. All rights reserved.
 
 NDI® is a registered trademark of Vizrt NV.

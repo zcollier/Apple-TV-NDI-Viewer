@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>VRHS Camera Control finds and controls the Apple TVs running VRHS Cameras on your local network.</string>
+	<string>VRHS Auditorium Monitors finds and controls the Apple TVs, Macs, iPhones and iPads running VRHS Cameras on your local network.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_ndiviewer._tcp</string>

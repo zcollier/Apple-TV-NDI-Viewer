@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "BB0000000000000000000050"
-               BuildableName = "VRHS Camera Control.app"
+               BuildableName = "VRHS Auditorium Monitors.app"
                BlueprintName = "CameraControl"
                ReferencedContainer = "container:NDIViewer.xcodeproj">
             </BuildableReference>
@@ -45,7 +45,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "BB0000000000000000000050"
-            BuildableName = "VRHS Camera Control.app"
+            BuildableName = "VRHS Auditorium Monitors.app"
             BlueprintName = "CameraControl"
             ReferencedContainer = "container:NDIViewer.xcodeproj">
          </BuildableReference>
@@ -62,7 +62,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "BB0000000000000000000050"
-            BuildableName = "VRHS Camera Control.app"
+            BuildableName = "VRHS Auditorium Monitors.app"
             BlueprintName = "CameraControl"
             ReferencedContainer = "container:NDIViewer.xcodeproj">
          </BuildableReference>

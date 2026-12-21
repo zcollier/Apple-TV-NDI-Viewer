@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>VRHS Cameras looks for NDI video sources on your local network so you can watch them, and lets VRHS Camera Control find this Mac.</string>
+	<string>VRHS Cameras looks for NDI video sources on your local network so you can watch them, and lets VRHS Auditorium Monitors find this Mac.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_ndi._tcp</string>

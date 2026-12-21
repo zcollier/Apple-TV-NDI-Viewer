@@ -11,14 +11,14 @@
 		AA0000000000000000000011 /* NDI.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = NDI.xcconfig; sourceTree = "<group>"; };
 		AA0000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000000013 /* NDIViewer-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NDIViewer-Bridging-Header.h"; sourceTree = "<group>"; };
-		BB0000000000000000000010 /* VRHS Camera Control.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "VRHS Camera Control.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000000000000000000010 /* VRHS Auditorium Monitors.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "VRHS Auditorium Monitors.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB0000000000000000000012 /* CameraControl-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CameraControl-Info.plist"; sourceTree = "<group>"; };
 		BB0000000000000000000014 /* CameraControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CameraControl.entitlements; sourceTree = "<group>"; };
 		CC0000000000000000000010 /* VRHS Cameras.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "VRHS Cameras.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC0000000000000000000012 /* MacViewer-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "MacViewer-Info.plist"; sourceTree = "<group>"; };
-		F8CFBA9730D8C8820063F8A4 /* VR-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "VR-logo.png"; sourceTree = "<group>"; };
 		DD0000000000000000000010 /* VRHS Cameras.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "VRHS Cameras.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DD0000000000000000000012 /* iOSViewer-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iOSViewer-Info.plist"; sourceTree = "<group>"; };
+		F8CFBA9730D8C8820063F8A4 /* VR-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "VR-logo.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -119,7 +119,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000010 /* NDIViewer.app */,
-				BB0000000000000000000010 /* VRHS Camera Control.app */,
+				BB0000000000000000000010 /* VRHS Auditorium Monitors.app */,
 				CC0000000000000000000010 /* VRHS Cameras.app */,
 				DD0000000000000000000010 /* VRHS Cameras.app */,
 			);
@@ -169,7 +169,7 @@
 			);
 			name = CameraControl;
 			productName = CameraControl;
-			productReference = BB0000000000000000000010 /* VRHS Camera Control.app */;
+			productReference = BB0000000000000000000010 /* VRHS Auditorium Monitors.app */;
 			productType = "com.apple.product-type.application";
 		};
 		CC0000000000000000000050 /* MacViewer */ = {
@@ -208,9 +208,9 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				DD0000000000000000000020 /* iOSViewer */,
-				CC0000000000000000000021 /* ViewerCore */,
 				BB0000000000000000000021 /* Shared */,
+				CC0000000000000000000021 /* ViewerCore */,
+				DD0000000000000000000020 /* iOSViewer */,
 			);
 			name = iOSViewer;
 			productName = iOSViewer;
@@ -386,6 +386,7 @@
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Texas Theatre Technologies. All rights reserved.";
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -443,6 +444,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Texas Theatre Technologies. All rights reserved.";
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES;
@@ -514,6 +516,7 @@
 		BB0000000000000000000072 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Support/CameraControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -521,7 +524,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/CameraControl-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "VRHS Camera Control";
+				INFOPLIST_KEY_CFBundleDisplayName = "VRHS Auditorium Monitors";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -530,7 +533,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zachcollier.vrhsCameraControl;
-				PRODUCT_NAME = "VRHS Camera Control";
+				PRODUCT_NAME = "VRHS Auditorium Monitors";
 				SDKROOT = macosx;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -541,6 +544,7 @@
 		BB0000000000000000000073 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Support/CameraControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -548,7 +552,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/CameraControl-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "VRHS Camera Control";
+				INFOPLIST_KEY_CFBundleDisplayName = "VRHS Auditorium Monitors";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -557,7 +561,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zachcollier.vrhsCameraControl;
-				PRODUCT_NAME = "VRHS Camera Control";
+				PRODUCT_NAME = "VRHS Auditorium Monitors";
 				SDKROOT = macosx;
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;

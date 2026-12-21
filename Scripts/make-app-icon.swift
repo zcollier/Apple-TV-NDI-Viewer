@@ -16,6 +16,8 @@ let catalog = root.appendingPathComponent("NDIViewer/Assets.xcassets")
 let brand = catalog.appendingPathComponent("App Icon & Top Shelf Image.brandassets")
 
 let red = CGColor(srgbRed: 0x99 / 255.0, green: 0, blue: 0, alpha: 1)
+/// Edge color for VRHS Auditorium Monitors's icon, so it's distinguishable from the viewer.
+let gray = CGColor(srgbRed: 0x80 / 255.0, green: 0x80 / 255.0, blue: 0x80 / 255.0, alpha: 1)
 let black = CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1)
 let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
 
@@ -35,10 +37,10 @@ func makeContext(_ width: Int, _ height: Int) -> CGContext {
     return context
 }
 
-func drawGradient(in context: CGContext, _ width: Int, _ height: Int) {
+func drawGradient(in context: CGContext, _ width: Int, _ height: Int, edge: CGColor = red) {
     let center = CGPoint(x: Double(width) / 2, y: Double(height) / 2)
     let radius = hypot(center.x, center.y) // reach full red at the corners
-    let gradient = CGGradient(colorsSpace: colorSpace, colors: [black, red] as CFArray, locations: [0, 1])!
+    let gradient = CGGradient(colorsSpace: colorSpace, colors: [black, edge] as CFArray, locations: [0, 1])!
     context.drawRadialGradient(
         gradient, startCenter: center, startRadius: 0, endCenter: center, endRadius: radius,
         options: [.drawsAfterEndLocation])
@@ -141,12 +143,10 @@ writeJSON([
 
 print("Wrote \(brand.path)")
 
-// MARK: - Mac viewer icon (same design in the standard macOS rounded-square shape)
+// MARK: - Mac icons (same design in the standard macOS rounded-square shape):
+// red for the viewer, gray for VRHS Auditorium Monitors.
 
-let macCatalog = root.appendingPathComponent("MacViewer/Assets.xcassets")
-let macIconSet = macCatalog.appendingPathComponent("AppIcon.appiconset")
-
-func drawMacIcon(size: Int) -> CGContext {
+func drawMacIcon(size: Int, edge: CGColor) -> CGContext {
     let context = makeContext(size, size)
     let unit = Double(size) / 1024 // Apple's icon grid is drawn on a 1024-point canvas.
     let tile = CGRect(x: 100 * unit, y: 100 * unit, width: 824 * unit, height: 824 * unit)
@@ -166,7 +166,7 @@ func drawMacIcon(size: Int) -> CGContext {
     context.addPath(shape)
     context.clip()
     context.translateBy(x: tile.minX, y: tile.minY)
-    drawGradient(in: context, Int(tile.width), Int(tile.height))
+    drawGradient(in: context, Int(tile.width), Int(tile.height), edge: edge)
     context.restoreGState()
 
     // Logo, sized to the tile's width.
@@ -177,19 +177,23 @@ func drawMacIcon(size: Int) -> CGContext {
     return context
 }
 
-try? FileManager.default.removeItem(at: macIconSet)
-writeJSON(["info": info], to: macCatalog.appendingPathComponent("Contents.json"))
-var macImages: [[String: Any]] = []
-for points in [16, 32, 128, 256, 512] {
-    for scale in [1, 2] {
-        let pixels = points * scale
-        let filename = "icon-\(points)@\(scale)x.png"
-        write(drawMacIcon(size: pixels), to: macIconSet.appendingPathComponent(filename), opaque: false)
-        macImages.append(["filename": filename, "idiom": "mac", "scale": "\(scale)x", "size": "\(points)x\(points)"])
+for (appFolder, edge) in [("MacViewer", red), ("CameraControl", gray)] {
+    let macCatalog = root.appendingPathComponent("\(appFolder)/Assets.xcassets")
+    let macIconSet = macCatalog.appendingPathComponent("AppIcon.appiconset")
+    try? FileManager.default.removeItem(at: macIconSet)
+    writeJSON(["info": info], to: macCatalog.appendingPathComponent("Contents.json"))
+    var macImages: [[String: Any]] = []
+    for points in [16, 32, 128, 256, 512] {
+        for scale in [1, 2] {
+            let pixels = points * scale
+            let filename = "icon-\(points)@\(scale)x.png"
+            write(drawMacIcon(size: pixels, edge: edge), to: macIconSet.appendingPathComponent(filename), opaque: false)
+            macImages.append(["filename": filename, "idiom": "mac", "scale": "\(scale)x", "size": "\(points)x\(points)"])
+        }
     }
+    writeJSON(["images": macImages, "info": info], to: macIconSet.appendingPathComponent("Contents.json"))
+    print("Wrote \(macIconSet.path)")
 }
-writeJSON(["images": macImages, "info": info], to: macIconSet.appendingPathComponent("Contents.json"))
-print("Wrote \(macIconSet.path)")
 
 // MARK: - iPhone and iPad icon (full square; iOS rounds the corners itself)
 

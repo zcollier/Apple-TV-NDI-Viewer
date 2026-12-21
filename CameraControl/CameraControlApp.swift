@@ -5,7 +5,7 @@ struct CameraControlApp: App {
     @State private var browser = DeviceBrowser()
 
     var body: some Scene {
-        Window("VRHS Camera Control", id: "main") {
+        Window("VRHS Auditorium Monitors", id: "main") {
             ContentView()
                 .environment(browser)
                 .onAppear { browser.start() }

@@ -15,7 +15,7 @@ struct SettingsView: View {
                     Text("Remote Control")
                 } footer: {
                     if let name = model.advertisedName {
-                        Text("VRHS Camera Control on your Mac shows this Apple TV as “\(name)”. Leave the name blank to use the Apple TV's own name.")
+                        Text("VRHS Auditorium Monitors on your Mac shows this Apple TV as “\(name)”. Leave the name blank to use the Apple TV's own name.")
                     } else {
                         Text("Starting remote control…")
                     }
@@ -31,6 +31,9 @@ struct SettingsView: View {
 
                 Section("About") {
                     LabeledContent("NDI Version", value: NDILibrary.version)
+                    Text(AppInfo.copyright)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     Text("NDI® is a registered trademark of Vizrt NV. Learn more at ndi.video.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
