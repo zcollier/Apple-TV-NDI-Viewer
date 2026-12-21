@@ -8,6 +8,8 @@ final class NDIReceiver: @unchecked Sendable {
 
     private let source: NDISource
     private let videoRenderer: VideoRenderer
+    private let lowBandwidth: Bool
+    private let receiverName: String
     private let audioPlayer = AudioPlayer()
 
     private let lock = NSLock()
@@ -17,10 +19,17 @@ final class NDIReceiver: @unchecked Sendable {
     /// How long without a video frame before we consider the signal lost.
     private let signalLostAfter: TimeInterval = 2
 
-    init(source: NDISource, videoRenderer: VideoRenderer, audioEnabled: Bool) {
+    /// - Parameters:
+    ///   - lowBandwidth: Receive the source's small preview stream instead of
+    ///     full quality, for thumbnails.
+    ///   - receiverName: How this receiver appears in NDI monitoring tools.
+    init(source: NDISource, videoRenderer: VideoRenderer, audioEnabled: Bool,
+         lowBandwidth: Bool = false, receiverName: String = "Apple TV NDI Viewer") {
         self.source = source
         self.videoRenderer = videoRenderer
         self._audioEnabled = audioEnabled
+        self.lowBandwidth = lowBandwidth
+        self.receiverName = receiverName
     }
 
     var audioEnabled: Bool {
@@ -55,13 +64,13 @@ final class NDIReceiver: @unchecked Sendable {
     private func makeReceiver() -> NDIlib_recv_instance_t? {
         var settings = NDIlib_recv_create_v3_t()
         settings.color_format = NDIlib_recv_color_format_BGRX_BGRA
-        settings.bandwidth = NDIlib_recv_bandwidth_highest
+        settings.bandwidth = lowBandwidth ? NDIlib_recv_bandwidth_lowest : NDIlib_recv_bandwidth_highest
         settings.allow_video_fields = false
 
         // NDI copies these strings, so they only need to live for the create call.
         let name = strdup(source.name)
         let url = source.url.isEmpty ? nil : strdup(source.url)
-        let receiverName = strdup("Apple TV NDI Viewer")
+        let receiverName = strdup(self.receiverName)
         defer { free(name); free(url); free(receiverName) }
 
         settings.source_to_connect_to.p_ndi_name = UnsafePointer(name)

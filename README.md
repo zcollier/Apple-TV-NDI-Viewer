@@ -40,6 +40,10 @@ The `MonitorsControl` target runs on Mac, iPhone and iPad, and controls every de
 - **Sources:** the NDI sources that Apple TV can see. Click one to show it on that Apple TV.
 - **Stop:** returns that Apple TV to its source list.
 
+On the Mac, each card also shows a live, silent preview of the camera that screen is playing, using NDI's low-bandwidth preview stream. **View › Show Live Previews** (⌥⌘P) turns them on and off. The controller only watches; it never appears as a screen. To check a camera before sending it to a screen, hover over it on a card and click the eye button (or double-click a live preview): the **Camera Preview** window shows it at full quality, with optional sound and a **Show On** menu to send it to one screen or all of them.
+
+On the Mac, **Help › VRHS Auditorium Monitors Help** (⌘?) explains the app: what each status means, naming screens, and troubleshooting. The text is in `CameraControl/HelpContent.swift`.
+
 To build it, choose the **MonitorsControl** scheme in Xcode, pick **My Mac** or your iPhone or iPad as the destination, and press ⌘R. On iPhone and iPad it works while the app is open, and reconnects when you return to it. The first time it runs, macOS asks for permission to access the local network. Choose **Allow**.
 
 On each Apple TV, you can give the device a clearer name, such as "Lobby", under **Settings › Remote Control** in the viewer app. Otherwise the Apple TV's own name is used.
@@ -49,6 +53,18 @@ On each Apple TV, you can give the device a clearer name, such as "Lobby", under
 **Anyone on the network can control the Apple TVs.** The connection has no password, so only use this on a network you trust.
 
 How it works: the Apple TV app advertises the Bonjour service `_ndiviewer._tcp` and accepts TCP connections. Each side sends one line of JSON per message (see `Shared/RemoteProtocol.swift`). The Apple TV sends its status whenever it changes, and the Mac sends `play` and `stop` commands.
+
+## Releasing the Mac apps
+
+`Scripts/release-mac.sh` builds both Mac apps, signs them with your Developer ID, has Apple notarize them, and packages them in one disk image: `build/release/VRHS-Auditorium-Mac-<version>.dmg`. The disk image opens on any Mac without security warnings. Drag the apps to Applications.
+
+One-time setup: create an app-specific password at account.apple.com (**Sign-In and Security › App-Specific Passwords**), then save it for the script:
+
+```
+xcrun notarytool store-credentials vrhs-notary --apple-id YOUR_APPLE_ID --team-id HG49EVX2B4
+```
+
+To test signing without notarizing, run `Scripts/release-mac.sh --no-notarize`. For each new release, raise the version (`MARKETING_VERSION`) or build number (`CURRENT_PROJECT_VERSION`) in Xcode first.
 
 ## Requirements
 

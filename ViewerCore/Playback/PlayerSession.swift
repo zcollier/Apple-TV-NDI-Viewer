@@ -13,9 +13,11 @@ final class PlayerSession {
     /// Video arrived at some point during this session.
     private(set) var hadVideo = false
 
-    func start(source: NDISource, audioEnabled: Bool) {
+    func start(source: NDISource, audioEnabled: Bool,
+               lowBandwidth: Bool = false, receiverName: String = "Apple TV NDI Viewer") {
         guard receiver == nil else { return }
-        let receiver = NDIReceiver(source: source, videoRenderer: videoRenderer, audioEnabled: audioEnabled)
+        let receiver = NDIReceiver(source: source, videoRenderer: videoRenderer, audioEnabled: audioEnabled,
+                                   lowBandwidth: lowBandwidth, receiverName: receiverName)
         receiver.onVideoActivityChange = { [weak self] active in
             guard let self else { return }
             hasVideo = active

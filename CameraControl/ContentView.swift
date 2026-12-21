@@ -12,6 +12,9 @@ struct ContentView: View {
                     Text("Open VRHS Cameras on each Apple TV, Mac, iPhone or iPad. Devices on this network that are running it appear here automatically.")
                 } actions: {
                     ProgressView().controlSize(.small)
+                    #if os(macOS)
+                    HelpLink()
+                    #endif
                 }
             } else {
                 ScrollView {
@@ -32,6 +35,9 @@ struct ContentView: View {
 
 private struct DeviceCard: View {
     let device: RemoteDevice
+    #if os(macOS)
+    @AppStorage(PreviewSettings.showLivePreviews) private var showLivePreviews = true
+    #endif
 
     private var nowPlaying: RemoteSource? { device.status?.nowPlaying }
 
@@ -48,6 +54,12 @@ private struct DeviceCard: View {
             }
 
             StatusLine(device: device)
+
+            #if os(macOS)
+            if showLivePreviews, device.status != nil {
+                LivePreview(source: device.status?.playbackState == .idle ? nil : nowPlaying)
+            }
+            #endif
 
             Divider()
 
@@ -139,7 +151,47 @@ private struct SourceButton: View {
     let isCurrent: Bool
     let action: () -> Void
 
+    #if os(macOS)
+    @Environment(CameraPreview.self) private var preview
+    @Environment(\.openWindow) private var openWindow
+    @State private var isHovering = false
+
+    private var isPreviewing: Bool { preview.source?.name == source.name }
+
+    private func openPreview() {
+        preview.show(source)
+        openWindow(id: CameraPreview.windowID)
+    }
+    #endif
+
     var body: some View {
+        #if os(macOS)
+        row
+            .overlay(alignment: .trailing) {
+                if isHovering || isPreviewing {
+                    Button(action: openPreview) {
+                        Image(systemName: isPreviewing ? "eye.fill" : "eye")
+                            .foregroundStyle(isPreviewing ? Color.accentColor : .secondary)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 6)
+                    .help("Preview “\(source.streamName)” on this Mac")
+                    .accessibilityLabel("Preview \(source.streamName)")
+                }
+            }
+            .onHover { isHovering = $0 }
+            .contextMenu {
+                Button("Show on This Screen", action: action)
+                Button("Preview on This Mac", action: openPreview)
+            }
+        #else
+        row
+        #endif
+    }
+
+    private var row: some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: isCurrent ? "play.circle.fill" : "video")
@@ -167,3 +219,17 @@ private struct SourceButton: View {
         .help(isCurrent ? "Now playing" : "Show “\(source.streamName)” on this device")
     }
 }
+
+#if os(macOS)
+/// Opens the Help window at its start.
+private struct HelpLink: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("How does this work?") {
+            openWindow(id: "help")
+        }
+        .buttonStyle(.link)
+    }
+}
+#endif
