@@ -1,0 +1,11 @@
+// Where the NDI SDK for Apple is installed. The official installer puts it here.
+// To use a different location without editing this file, create
+// Support/NDI.local.xcconfig (ignored by git) containing e.g.:
+//   NDI_SDK_DIR = /Users/me/SDKs/NDI SDK for Apple
+NDI_SDK_DIR = /Library/NDI SDK for Apple
+
+#include? "NDI.local.xcconfig"
+
+HEADER_SEARCH_PATHS = $(inherited) "$(NDI_SDK_DIR)/include"
+LIBRARY_SEARCH_PATHS = $(inherited) "$(NDI_SDK_DIR)/lib/tvOS"
+OTHER_LDFLAGS = $(inherited) -lndi_tvos -lc++ -framework Accelerate -framework VideoToolbox
