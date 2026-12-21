@@ -1,6 +1,5 @@
 import AVFoundation
 import CoreVideo
-import UIKit
 
 /// Turns NDI video frames into images shown by an AVSampleBufferDisplayLayer.
 final class VideoRenderer: @unchecked Sendable {
@@ -14,7 +13,7 @@ final class VideoRenderer: @unchecked Sendable {
 
     init() {
         displayLayer.videoGravity = .resizeAspect
-        displayLayer.backgroundColor = UIColor.black.cgColor
+        displayLayer.backgroundColor = CGColor(red: 0, green: 0, blue: 0, alpha: 1)
     }
 
     /// Copies a BGRA/BGRX frame and queues it for immediate display.

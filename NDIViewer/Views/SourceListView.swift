@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SourceListView: View {
     @Environment(NDIDiscovery.self) private var discovery
-    @State private var selectedSource: NDISource?
+    @Environment(PlaybackController.self) private var playback
 
     var body: some View {
         NavigationStack {
@@ -23,7 +23,7 @@ struct SourceListView: View {
                 } else {
                     List(discovery.sources) { source in
                         Button {
-                            selectedSource = source
+                            playback.play(source)
                         } label: {
                             SourceRow(source: source)
                         }
@@ -31,9 +31,6 @@ struct SourceListView: View {
                 }
             }
             .navigationTitle("VRHS Auditorium - Select a Camera")
-        }
-        .fullScreenCover(item: $selectedSource) { source in
-            PlayerView(source: source)
         }
     }
 }

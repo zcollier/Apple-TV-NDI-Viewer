@@ -3,7 +3,8 @@ import SwiftUI
 
 @main
 struct NDIViewerApp: App {
-    @State private var discovery = NDIDiscovery()
+    @State private var model = AppModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let session = AVAudioSession.sharedInstance()
@@ -14,24 +15,32 @@ struct NDIViewerApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(discovery)
-                .onAppear { discovery.start() }
+                .environment(model)
+                .environment(model.discovery)
+                .environment(model.playback)
+                .onAppear { model.start() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { model.resume() }
         }
     }
 }
 
-/// Keys for values saved in UserDefaults.
-enum SettingsKey {
-    static let audioEnabled = "audioEnabled"
-}
-
 struct RootView: View {
+    @Environment(PlaybackController.self) private var playback
+
     var body: some View {
         TabView {
             SourceListView()
                 .tabItem { Label("Sources", systemImage: "antenna.radiowaves.left.and.right") }
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { playback.currentSource != nil },
+            set: { if !$0 { playback.stop() } }
+        )) {
+            PlayerView()
         }
     }
 }

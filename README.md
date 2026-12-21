@@ -9,6 +9,47 @@ A tvOS app that finds NDI® video sources on your local network, lists them, and
 - **Settings** tab: turn audio on or off. While watching, **Play/Pause** on the remote also turns audio on or off.
 - Shows a "Reconnecting…" overlay if the source drops out, and resumes automatically when it comes back.
 
+## VRHS Cameras for Mac
+
+The `MacViewer` target is the same viewer for the Mac:
+
+- **Cameras** in the sidebar. Click one to play it.
+- **Toolbar:** audio on/off, Stop, and Full Screen. You can also double-click the video to go full screen, and press Esc to leave.
+- **Settings** (⌘,): the audio setting, plus a name for remote control.
+- **Display:** the Mac doesn't go to sleep while a camera is showing.
+- **Remote control:** VRHS Camera Control can control it just like an Apple TV.
+
+The build copies the NDI runtime (`libndi.dylib`) and NDI's license notices from the SDK into the app, using `Scripts/embed-ndi-dylib.sh`.
+
+## VRHS Cameras for iPhone and iPad
+
+The `iOSViewer` target is one app for both iPhone and iPad:
+
+- **Cameras:** tap a camera in the list to play it full screen, in any orientation.
+- **Player:** tap the video to show the controls: close, and audio on/off. The controls hide after a few seconds.
+- **Settings:** the gear button has the audio setting and a name for remote control.
+- **Remote control:** while the app is open, VRHS Camera Control can control it like the other viewers.
+
+To run it, choose the **iOSViewer** scheme and your iPhone or iPad in Xcode, then press ⌘R. It runs only on a real device: the NDI SDK's iOS simulator code is Intel-only. The first time it launches, iOS asks for permission to access the local network. Choose **Allow**.
+
+## VRHS Camera Control (Mac app)
+
+The `CameraControl` target is a Mac app for controlling every Apple TV running the viewer from one place. It finds the Apple TVs on the network automatically and shows a card for each one with:
+
+- **Status:** "Playing “Camera 1”", "Starting…", "Signal lost", "Not playing" or "Not responding".
+- **Sources:** the NDI sources that Apple TV can see. Click one to show it on that Apple TV.
+- **Stop:** returns that Apple TV to its source list.
+
+To build it, choose the **CameraControl** scheme and **My Mac** in Xcode and press ⌘R. The first time it runs, macOS asks for permission to access the local network. Choose **Allow**.
+
+On each Apple TV, you can give the device a clearer name, such as "Lobby", under **Settings › Remote Control** in the viewer app. Otherwise the Apple TV's own name is used.
+
+**The viewer app must be open on the Apple TV.** tvOS suspends apps in the background, and a sleeping Apple TV can't be reached. Leave the app open, and consider setting the Apple TV's **Sleep After** to **Never**.
+
+**Anyone on the network can control the Apple TVs.** The connection has no password, so only use this on a network you trust.
+
+How it works: the Apple TV app advertises the Bonjour service `_ndiviewer._tcp` and accepts TCP connections. Each side sends one line of JSON per message (see `Shared/RemoteProtocol.swift`). The Apple TV sends its status whenever it changes, and the Mac sends `play` and `stop` commands.
+
 ## Requirements
 
 - Xcode 16 or later (the project uses folder-synchronized groups)
@@ -31,12 +72,17 @@ The first time the app launches, tvOS asks for permission to access the local ne
 
 | Path | Purpose |
 | --- | --- |
-| `NDIViewer/NDI/NDIDiscovery.swift` | Runs the NDI finder on a background task and publishes the list of sources |
-| `NDIViewer/NDI/NDIReceiver.swift` | Connects to one source and captures video and audio frames on its own thread |
-| `NDIViewer/Playback/VideoRenderer.swift` | Copies BGRA frames into pixel buffers and shows them with `AVSampleBufferDisplayLayer` |
-| `NDIViewer/Playback/AudioPlayer.swift` | Plays planar float audio through `AVAudioEngine`, keeping the buffer short so sound stays in sync with the picture |
-| `NDIViewer/Views/` | SwiftUI screens: source list, full-screen player, settings |
-| `Support/` | Info.plist (local network keys), bridging header, NDI build settings |
+| `ViewerCore/` | Code shared by the Apple TV and Mac viewers: NDI discovery and receiving, video and audio playback, remote control |
+| `ViewerCore/NDI/NDIReceiver.swift` | Connects to one source and captures video and audio frames on its own thread |
+| `ViewerCore/Playback/VideoRenderer.swift` | Copies BGRA frames into pixel buffers and shows them with `AVSampleBufferDisplayLayer` |
+| `ViewerCore/Playback/AudioPlayer.swift` | Plays planar float audio through `AVAudioEngine`, keeping the buffer short so sound stays in sync with the picture |
+| `NDIViewer/` | Apple TV screens: source list, full-screen player, settings |
+| `MacViewer/` | Mac viewer window and settings |
+| `iOSViewer/` | iPhone and iPad screens: camera list, full-screen player, settings |
+| `CameraControl/` | The Mac controller app |
+| `Shared/RemoteProtocol.swift` | Messages between the controller and the viewers |
+| `Scripts/` | Icon generator and the Mac NDI library embed script |
+| `Support/` | Info.plists, entitlements, bridging header, NDI build settings |
 
 ## Troubleshooting
 

@@ -140,3 +140,73 @@ writeJSON([
 ], to: brand.appendingPathComponent("Contents.json"))
 
 print("Wrote \(brand.path)")
+
+// MARK: - Mac viewer icon (same design in the standard macOS rounded-square shape)
+
+let macCatalog = root.appendingPathComponent("MacViewer/Assets.xcassets")
+let macIconSet = macCatalog.appendingPathComponent("AppIcon.appiconset")
+
+func drawMacIcon(size: Int) -> CGContext {
+    let context = makeContext(size, size)
+    let unit = Double(size) / 1024 // Apple's icon grid is drawn on a 1024-point canvas.
+    let tile = CGRect(x: 100 * unit, y: 100 * unit, width: 824 * unit, height: 824 * unit)
+    let shape = CGPath(roundedRect: tile, cornerWidth: 185 * unit, cornerHeight: 185 * unit, transform: nil)
+
+    // Soft drop shadow under the tile.
+    context.saveGState()
+    context.setShadow(offset: CGSize(width: 0, height: -10 * unit), blur: 20 * unit,
+                      color: CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 0.35))
+    context.addPath(shape)
+    context.setFillColor(black)
+    context.fillPath()
+    context.restoreGState()
+
+    // Gradient tile.
+    context.saveGState()
+    context.addPath(shape)
+    context.clip()
+    context.translateBy(x: tile.minX, y: tile.minY)
+    drawGradient(in: context, Int(tile.width), Int(tile.height))
+    context.restoreGState()
+
+    // Logo, sized to the tile's width.
+    let logoWidth = tile.width * 0.78
+    let logoHeight = logoWidth * Double(logo.height) / Double(logo.width)
+    context.draw(logo, in: CGRect(x: tile.midX - logoWidth / 2, y: tile.midY - logoHeight / 2,
+                                  width: logoWidth, height: logoHeight))
+    return context
+}
+
+try? FileManager.default.removeItem(at: macIconSet)
+writeJSON(["info": info], to: macCatalog.appendingPathComponent("Contents.json"))
+var macImages: [[String: Any]] = []
+for points in [16, 32, 128, 256, 512] {
+    for scale in [1, 2] {
+        let pixels = points * scale
+        let filename = "icon-\(points)@\(scale)x.png"
+        write(drawMacIcon(size: pixels), to: macIconSet.appendingPathComponent(filename), opaque: false)
+        macImages.append(["filename": filename, "idiom": "mac", "scale": "\(scale)x", "size": "\(points)x\(points)"])
+    }
+}
+writeJSON(["images": macImages, "info": info], to: macIconSet.appendingPathComponent("Contents.json"))
+print("Wrote \(macIconSet.path)")
+
+// MARK: - iPhone and iPad icon (full square; iOS rounds the corners itself)
+
+let iosCatalog = root.appendingPathComponent("iOSViewer/Assets.xcassets")
+let iosIconSet = iosCatalog.appendingPathComponent("AppIcon.appiconset")
+try? FileManager.default.removeItem(at: iosIconSet)
+writeJSON(["info": info], to: iosCatalog.appendingPathComponent("Contents.json"))
+
+let iosIcon = makeContext(1024, 1024)
+drawGradient(in: iosIcon, 1024, 1024)
+let iosLogoWidth = 1024 * 0.74
+let iosLogoHeight = iosLogoWidth * Double(logo.height) / Double(logo.width)
+iosIcon.draw(logo, in: CGRect(x: (1024 - iosLogoWidth) / 2, y: (1024 - iosLogoHeight) / 2,
+                              width: iosLogoWidth, height: iosLogoHeight))
+write(iosIcon, to: iosIconSet.appendingPathComponent("icon-1024.png"), opaque: true)
+writeJSON([
+    "images": [["filename": "icon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"]],
+    "info": info,
+], to: iosIconSet.appendingPathComponent("Contents.json"))
+print("Wrote \(iosIconSet.path)")

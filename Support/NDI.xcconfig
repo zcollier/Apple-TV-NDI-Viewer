@@ -7,5 +7,16 @@ NDI_SDK_DIR = /Library/NDI SDK for Apple
 #include? "NDI.local.xcconfig"
 
 HEADER_SEARCH_PATHS = $(inherited) "$(NDI_SDK_DIR)/include"
-LIBRARY_SEARCH_PATHS = $(inherited) "$(NDI_SDK_DIR)/lib/tvOS"
-OTHER_LDFLAGS = $(inherited) -lndi_tvos -lc++ -framework Accelerate -framework VideoToolbox
+
+// Apple TV: static library linked into the app.
+LIBRARY_SEARCH_PATHS[sdk=appletv*] = $(inherited) "$(NDI_SDK_DIR)/lib/tvOS"
+OTHER_LDFLAGS[sdk=appletv*] = $(inherited) -lndi_tvos -lc++ -framework Accelerate -framework VideoToolbox
+
+// iPhone and iPad: static library linked into the app (device only; its
+// simulator code is Intel-only).
+LIBRARY_SEARCH_PATHS[sdk=iphoneos*] = $(inherited) "$(NDI_SDK_DIR)/lib/iOS"
+OTHER_LDFLAGS[sdk=iphoneos*] = $(inherited) -lndi_ios -lc++ -framework Accelerate -framework VideoToolbox
+
+// Mac: dynamic library, copied into the app by Scripts/embed-ndi-dylib.sh.
+LIBRARY_SEARCH_PATHS[sdk=macosx*] = $(inherited) "$(NDI_SDK_DIR)/lib/macOS"
+OTHER_LDFLAGS[sdk=macosx*] = $(inherited) -lndi

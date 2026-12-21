@@ -7,6 +7,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_ndi._tcp</string>
+		<string>_ndiviewer._tcp</string>
 	</array>
 </dict>
 </plist>

@@ -1,11 +1,26 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(AppModel.self) private var model
     @AppStorage(SettingsKey.audioEnabled) private var audioEnabled = true
+    @AppStorage(SettingsKey.remoteName) private var remoteName = ""
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    TextField("Name", text: $remoteName, prompt: Text("Use this Apple TV's name"))
+                        .onSubmit { model.setRemoteName(remoteName) }
+                } header: {
+                    Text("Remote Control")
+                } footer: {
+                    if let name = model.advertisedName {
+                        Text("VRHS Camera Control on your Mac shows this Apple TV as “\(name)”. Leave the name blank to use the Apple TV's own name.")
+                    } else {
+                        Text("Starting remote control…")
+                    }
+                }
+
                 Section {
                     Toggle("Play Audio", isOn: $audioEnabled)
                 } header: {

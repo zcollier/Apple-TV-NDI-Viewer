@@ -10,16 +10,12 @@ struct NDISource: Identifiable, Hashable, Sendable {
     var id: String { name }
 
     /// The stream name: the part in parentheses.
-    var streamName: String {
-        guard let open = name.firstIndex(of: "("), name.hasSuffix(")") else { return name }
-        return String(name[name.index(after: open)..<name.index(before: name.endIndex)])
-    }
+    var streamName: String { NDIName.streamName(name) }
 
     /// The computer the stream comes from: the part before the parentheses.
-    var machineName: String {
-        guard let open = name.firstIndex(of: "(") else { return "" }
-        return name[..<open].trimmingCharacters(in: .whitespaces)
-    }
+    var machineName: String { NDIName.machineName(name) }
+
+    var remote: RemoteSource { RemoteSource(name: name, url: url) }
 }
 
 enum NDILibrary {
